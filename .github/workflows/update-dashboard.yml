@@ -1,0 +1,82 @@
+# Rebuilds the RFI dashboard and publishes it as a website on GitHub Pages.
+
+name: Update dashboard
+
+on:
+  # Run automatically when one of these three files changes on the main branch.
+  push:
+    branches: [main]
+    paths:
+      - rfi_log.csv
+      - dashboard.py
+      - rfi_analysis.py
+  # Also let a person start it by hand: Actions tab > "Update dashboard" > Run workflow.
+  workflow_dispatch:
+
+# What this workflow is allowed to do with the repository.
+permissions:
+  contents: write   # save (commit) the rebuilt files back to the repository
+  pages: write      # publish to GitHub Pages
+  id-token: write   # lets the Pages deployment prove it came from this workflow
+
+# If two runs start close together, let the first one finish, then run the next one.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages                       # the place the site is published to
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      # 1. Download a copy of the repository onto the temporary computer running this job.
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      # 2. Install Python 3.12 (and remember downloaded packages to save time next run).
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      # 3. Install the packages listed in requirements.txt.
+      - name: Install requirements
+        run: pip install -r requirements.txt
+
+      # 3b. dashboard.py takes its picture with a hidden browser; download that browser too.
+      - name: Install the browser used for the dashboard picture
+        run: playwright install --with-deps chromium
+
+      # 4. Run the analysis (tables, chart, REPORT.md), then build the dashboard.
+      - name: Run rfi_analysis.py
+        run: python rfi_analysis.py
+      - name: Run dashboard.py
+        run: python dashboard.py
+
+      # 5. If any file changed, save the changes back to main as the GitHub bot.
+      #    "git diff --quiet" is silent when nothing changed, so we skip the commit then.
+      - name: Commit changed files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Nothing changed, nothing to commit."
+          else
+            git commit -m "Update dashboard and analysis outputs"
+            git push
+          fi
+
+      # 6. Publish the repository to GitHub Pages (index.html becomes the home page).
+      - name: Set up Pages
+        uses: actions/configure-pages@v5
+      - name: Package the site
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
