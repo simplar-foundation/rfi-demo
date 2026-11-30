@@ -13,7 +13,7 @@ This repository is used in a graduate construction management course on AI. The 
 
 - Use Python. Use pandas for tables and matplotlib for charts.
 - Install packages with `pip install -r requirements.txt`.
-- Read README.md before analyzing data. It explains every column and gives the data export date (2026-10-30). Use that date, not today's date, for any "as of" calculation.
+- Read README.md before analyzing data. It explains every column. For any "as of" calculation, use the latest `date_submitted` or `date_answered` in the file (2026-10-30 for the current export), not today's date and not a hard-coded date, so the code keeps working for future exports.
 - Never edit `rfi_log.csv`. Save results to `outputs/`.
 - Add comments that explain each step for a beginner.
 
