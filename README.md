@@ -18,6 +18,7 @@ Canyon View Medical Office Building (fictional)
 |---|---|
 | `rfi_log.csv` | The project's RFI log: 250 RFIs |
 | `rfi_analysis.py` | Analysis script: average days to answer, past-due open RFIs, RFIs per month. Run with `python rfi_analysis.py` |
+| `rfi_dashboard.py` | Draws the Weekly RFI Dashboard (one 1920×1080 picture for the OAC meeting) to `outputs/weekly_rfi_dashboard.png`. Run with `python rfi_dashboard.py` |
 | `REPORT.md` | Written by the script: key findings plus the chart |
 | `CLAUDE.md` | Standing instructions that Claude Code reads at the start of every session |
 | `requirements.txt` | Python packages the scripts need |
