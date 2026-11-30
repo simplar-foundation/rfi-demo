@@ -35,9 +35,11 @@ OUT_DIR.mkdir(exist_ok=True)  # create outputs/ if it does not exist yet
 
 # Colors, copied from the design.
 INK, MUTED, BODY = "#0F1B2D", "#5B6777", "#334155"
-RED, NAVY, BORDER = "#B42318", "#0B2A4A", "#D9E0E8"
+NAVY, BORDER = "#0B2A4A", "#D9E0E8"
 BLUE_DARK, BLUE_LIGHT, TRACK = "#0B3A75", "#5B8DD6", "#E3E8EF"
-AMBER, AMBER_TEXT, GREEN = "#D97706", "#92400E", "#15803D"
+GOLD, GOLD_LINE, GOLD_TEXT, GREEN = "#F2B91B", "#D4A017", "#8F6200", "#15803D"
+# GOLD = past-due tile; GOLD_LINE = bars and the average line; GOLD_TEXT = darker gold for
+# small text, so it stays easy to read on white.
 
 # ---------------------------------------------------------------- 1. load
 # parse_dates turns the text dates into real dates so we can subtract them.
@@ -141,20 +143,20 @@ def discipline_rows():
         out.append(f"""
           <div style="height:37px;display:grid;grid-template-columns:190px minmax(0,1fr) 120px;gap:14px;align-items:center">
             <div style="font-size:22px;font-weight:600">{escape(r.discipline)}</div>
-            <div style="position:relative;height:22px;background:{TRACK};border-radius:4px"><div style="width:{100 * r.avg / scale_max:.1f}%;height:100%;background:{color};border-radius:4px"></div><div style="position:absolute;left:{line_left:.1f}%;top:-7px;bottom:-7px;border-left:3px dashed {AMBER}"></div></div>
+            <div style="position:relative;height:22px;background:{TRACK};border-radius:4px"><div style="width:{100 * r.avg / scale_max:.1f}%;height:100%;background:{color};border-radius:4px"></div><div style="position:absolute;left:{line_left:.1f}%;top:-7px;bottom:-7px;border-left:3px dashed {GOLD_LINE}"></div></div>
             <div style="font-size:26px;font-weight:700">{r.avg:.1f} <span style="font-size:18px;font-weight:500;color:{MUTED}">({r.n})</span></div>
           </div>""")
     return "".join(out)
 
 
 def holder_rows():
-    """One row per group holding open RFIs; red part = past due, blue part = not yet late."""
+    """One row per group holding open RFIs; gold part = past due, navy part = not yet late."""
     biggest = max(h["total"] for h in holders) or 1
     out = []
     for h in holders:
         late_pct = 100 * h["late"] / biggest
         ontime_pct = 100 * (h["total"] - h["late"]) / biggest
-        segments = f'<div style="width:{late_pct:.2f}%;background:{RED}"></div><div style="width:{ontime_pct:.2f}%;background:{BLUE_LIGHT}"></div>'
+        segments = f'<div style="width:{late_pct:.2f}%;background:{GOLD_LINE}"></div><div style="width:{ontime_pct:.2f}%;background:{BLUE_DARK}"></div>'
         if h["detail"]:  # taller row with the discipline breakdown underneath
             out.append(f"""
           <div style="display:grid;grid-template-columns:210px minmax(0,1fr) 70px;gap:14px;align-items:start">
@@ -179,13 +181,13 @@ def oldest_rows():
     """The table rows for the oldest open RFIs."""
     cols = "110px minmax(0,1fr) 120px 140px 130px"
     cost_style = {
-        "Yes": f"font-weight:700;color:{RED}",
-        "TBD": f"font-weight:700;color:{AMBER_TEXT}",
+        "Yes": f"font-weight:700;color:{NAVY}",
+        "TBD": f"font-weight:700;color:{GOLD_TEXT}",
         "No": f"font-weight:600;color:{MUTED}",
     }
     out = []
     for r in oldest.itertuples():
-        late_color = RED if r.days_past_due > 0 else INK
+        late_color = GOLD_TEXT if r.days_past_due > 0 else INK
         out.append(f"""
           <div style="height:64px;box-sizing:border-box;border-top:1px solid {BORDER};display:grid;grid-template-columns:{cols};gap:16px;align-items:center">
             <div style="font-size:22px;font-weight:700;font-variant-numeric:normal">{escape(r.rfi_id)}</div>
@@ -274,7 +276,7 @@ html,body{{margin:0;background:#EEF2F6}}
 
   <!-- KPI row -->
   <div style="height:160px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px">
-    {kpi_card(RED, "", "#FDE3E0", "PAST DUE", n_past_due, "#FFFFFF", f"{pct_past_due}% of open RFIs", f"{n_30_late} are 30+ days late", "#FDE3E0")}
+    {kpi_card(GOLD, "", NAVY, "PAST DUE", n_past_due, NAVY, f"{pct_past_due}% of open RFIs", f"{n_30_late} are 30+ days late", "#1F3550")}
     {kpi_card(NAVY, "", "#C9D8EA", "OPEN RFIs", n_open, "#FFFFFF", f"of {n_logged} logged", f"{n_closed} closed · void excluded", "#C9D8EA")}
     {kpi_card("#FFFFFF", f"border:1px solid {BORDER};", MUTED, "AVG DAYS TO ANSWER", f"{overall_avg:.1f}", INK, "days, all disciplines", f"{len(closed)} closed RFIs", MUTED)}
     <div style="{card}padding:18px 28px;display:flex;flex-direction:column;justify-content:space-between">
@@ -301,7 +303,7 @@ html,body{{margin:0;background:#EEF2F6}}
       <div style="height:396px;{box}">
         <div>
           <h2 style="{h2}">Average days to answer, by discipline</h2>
-          <div style="{sub}">Closed RFIs only · (n) = RFIs answered · amber line = overall average, {overall_avg:.1f} days</div>
+          <div style="{sub}">Closed RFIs only · (n) = RFIs answered · gold line = overall average, {overall_avg:.1f} days</div>
         </div>
         <div style="display:flex;flex-direction:column;gap:3px">{discipline_rows()}
         </div>
@@ -310,7 +312,7 @@ html,body{{margin:0;background:#EEF2F6}}
       <div style="flex:1;min-height:0;{box}">
         <div>
           <h2 style="{h2}">Who is holding the open RFIs</h2>
-          <div style="{sub}">Ball in court · {n_open} open · red = past due, blue = due today or later</div>
+          <div style="{sub}">Ball in court · {n_open} open · gold = past due, navy = due today or later</div>
         </div>
         <div style="display:flex;flex-direction:column;gap:8px">{holder_rows()}
         </div>
