@@ -18,6 +18,10 @@ Canyon View Medical Office Building (fictional)
 |---|---|
 | `rfi_log.csv` | The project's RFI log: 250 RFIs |
 | `rfi_analysis.py` | Analysis script: average days to answer, past-due open RFIs, RFIs per month. Run with `python rfi_analysis.py` |
+| `dashboard.py` | Recalculates every dashboard number from `rfi_log.csv` (Void RFIs left out, calendar days) and writes `index.html` and `outputs/rfi_dashboard.png`. Run with `python dashboard.py` (first time only: `playwright install chromium`, which downloads the browser used to take the picture) |
+| `index.html` | The Weekly RFI Dashboard as one self-contained web page (fonts included). Written by `dashboard.py`; open it in any browser |
+| `dashboard-design.html` | The original design this dashboard was built from, saved unchanged for reference |
+| `fonts/` | Inter font files (SIL Open Font License) that `dashboard.py` packs into `index.html` |
 | `REPORT.md` | Written by the script: key findings plus the chart |
 | `CLAUDE.md` | Standing instructions that Claude Code reads at the start of every session |
 | `requirements.txt` | Python packages the scripts need |

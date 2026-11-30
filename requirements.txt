@@ -1,3 +1,4 @@
 pandas
 matplotlib
 openpyxl
+playwright==1.63.0
